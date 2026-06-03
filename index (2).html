@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SoundSelf — Your Music Self-Portrait</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#0f0d0a;--cream:#f5f0e8;--warm-gray:#8a8274;--gold:#c9a84c;--rust:#c4522a;--teal:#2a8c7a;--plum:#6b3a6e;--surface:#faf6ef;--border:rgba(15,13,10,0.12);--border-strong:rgba(15,13,10,0.25);}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{width:100%;min-height:100vh;font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--ink);}
+  .screen{display:none;width:100%;}
+  .screen.active{display:block;}
+
+  /* LANDING */
+  #landing{min-height:100vh;background:var(--ink);color:var(--cream);display:grid;grid-template-columns:1fr 1fr;}
+  .ll{padding:60px 52px;display:flex;flex-direction:column;justify-content:space-between;}
+  .logo{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);}
+  .lh{flex:1;display:flex;flex-direction:column;justify-content:center;gap:20px;}
+  .lh h1{font-family:'Playfair Display',serif;font-size:54px;line-height:1.07;font-weight:400;}
+  .lh h1 em{font-style:italic;color:var(--gold);}
+  .lsub{font-size:15px;color:rgba(245,240,232,.55);line-height:1.7;font-weight:300;max-width:320px;}
+  .cta-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;}
+  .btn-gold{background:var(--gold);color:var(--ink);border:none;padding:15px 30px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;border-radius:2px;transition:opacity .2s;}
+  .btn-gold:hover{opacity:.85;}
+  .lfooter{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:rgba(245,240,232,.2);}
+  .lr{background:#141008;display:flex;align-items:center;justify-content:center;}
+  .vinyl-wrap{animation:vspin 35s linear infinite;}
+  @keyframes vspin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+
+  /* ENTRY */
+  #entry{min-height:100vh;background:var(--surface);padding:56px 52px;}
+  .entry-header{text-align:center;margin-bottom:40px;}
+  .step-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--warm-gray);margin-bottom:10px;}
+  .entry-header h2{font-family:'Playfair Display',serif;font-size:34px;font-weight:400;}
+  .entry-header p{color:var(--warm-gray);font-size:14px;margin-top:8px;font-weight:300;}
+  .entry-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;max-width:700px;margin:0 auto;}
+  .entry-col h3{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--warm-gray);margin-bottom:10px;}
+  .entry-col textarea{width:100%;height:180px;padding:16px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--ink);background:var(--cream);border:.5px solid var(--border-strong);border-radius:4px;resize:vertical;line-height:1.65;}
+  .entry-col textarea:focus{outline:none;border-color:var(--gold);}
+  .entry-col textarea::placeholder{color:rgba(138,130,116,.45);}
+  .how-to{background:var(--cream);border:.5px solid var(--border);border-radius:4px;padding:14px 16px;margin-top:12px;}
+  .how-to p{font-size:12px;color:var(--warm-gray);line-height:1.75;}
+  .how-to strong{font-weight:500;color:var(--ink);}
+  .chips-wrap{display:flex;flex-wrap:wrap;gap:6px;min-height:180px;background:var(--cream);border:.5px solid var(--border);border-radius:4px;padding:12px;align-content:flex-start;}
+  .chip{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;background:var(--cream);border:.5px solid var(--border-strong);border-radius:2px;font-size:11px;font-family:'DM Mono',monospace;color:var(--ink);}
+  .chip button{background:none;border:none;cursor:pointer;color:var(--warm-gray);font-size:14px;line-height:1;padding:0;transition:color .15s;}
+  .chip button:hover{color:var(--rust);}
+  .artist-count{font-family:'DM Mono',monospace;font-size:11px;color:var(--gold);margin-left:6px;}
+  .entry-footer{max-width:700px;margin:32px auto 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap;}
+  .btn-dark{background:var(--ink);color:var(--cream);border:none;padding:14px 30px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;border-radius:2px;transition:opacity .2s;}
+  .btn-dark:hover{opacity:.85;}
+  .btn-dark:disabled{opacity:.3;cursor:not-allowed;}
+  .btn-outline{background:transparent;border:.5px solid var(--border-strong);color:var(--ink);padding:14px 24px;font-family:'DM Sans',sans-serif;font-size:14px;cursor:pointer;border-radius:2px;transition:all .15s;}
+  .btn-outline:hover{background:rgba(15,13,10,.05);}
+  .skip-link{font-size:12px;color:var(--warm-gray);text-decoration:underline;cursor:pointer;background:none;border:none;font-family:'DM Sans',sans-serif;margin-left:auto;}
+
+  /* QUIZ */
+  #quiz{min-height:100vh;background:var(--surface);padding:56px 52px;}
+  .quiz-header{text-align:center;margin-bottom:36px;}
+  .quiz-header h2{font-family:'Playfair Display',serif;font-size:32px;font-weight:400;}
+  .quiz-header p{color:var(--warm-gray);font-size:14px;margin-top:8px;}
+  .prog{height:2px;background:rgba(15,13,10,.08);border-radius:1px;margin-bottom:44px;}
+  .prog-fill{height:100%;background:var(--gold);border-radius:1px;transition:width .5s ease;}
+  .qwrap{max-width:520px;margin:0 auto 36px;}
+  .qwrap h3{font-family:'Playfair Display',serif;font-size:22px;font-weight:400;margin-bottom:18px;}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .opt{background:var(--cream);border:.5px solid var(--border);padding:16px 14px;text-align:left;cursor:pointer;border-radius:4px;transition:all .15s;font-family:'DM Sans',sans-serif;}
+  .opt:hover{border-color:var(--gold);background:#faf5e8;}
+  .opt.sel{border-color:var(--gold);background:#fef9ec;box-shadow:inset 0 0 0 1px var(--gold);}
+  .opt-e{font-size:20px;display:block;margin-bottom:6px;}
+  .opt-l{font-size:13px;font-weight:500;color:var(--ink);}
+  .opt-s{font-size:11px;color:var(--warm-gray);margin-top:3px;}
+  .qnav{display:flex;justify-content:space-between;align-items:center;max-width:520px;margin:0 auto;}
+
+  /* ANALYZING */
+  #analyzing{min-height:100vh;background:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--cream);gap:32px;padding:56px;}
+  .waveform{display:flex;align-items:center;gap:4px;height:60px;}
+  .wb{width:3px;background:var(--gold);border-radius:2px;animation:wv 1.2s ease-in-out infinite;opacity:.8;}
+  @keyframes wv{0%,100%{height:6px;}50%{height:50px;}}
+  .al{font-family:'Playfair Display',serif;font-size:30px;font-weight:400;font-style:italic;}
+  .as-sub{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:rgba(245,240,232,.4);}
+  .asteps{display:flex;flex-direction:column;gap:12px;width:100%;max-width:340px;}
+  .asti{display:flex;align-items:center;gap:12px;font-size:13px;color:rgba(245,240,232,.4);transition:color .4s;}
+  .asti.done{color:rgba(245,240,232,.9);}
+  .astd{width:6px;height:6px;border-radius:50%;background:rgba(245,240,232,.15);transition:background .4s;flex-shrink:0;}
+  .asti.done .astd{background:var(--gold);}
+
+  /* RESULTS */
+  #results{min-height:100vh;background:var(--surface);}
+  .res-hero{background:var(--ink);padding:52px 52px 0;display:grid;grid-template-columns:240px 1fr;gap:52px;align-items:end;}
+  .portrait-frame{width:240px;aspect-ratio:3/4;border-radius:3px;overflow:hidden;align-self:end;}
+  .portrait-canvas{width:100%;height:100%;display:block;}
+  .arch-reveal{color:var(--cream);padding-bottom:44px;}
+  .arch-badge{display:inline-block;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);border:.5px solid rgba(201,168,76,.35);padding:5px 12px;border-radius:1px;margin-bottom:16px;}
+  .arch-name{font-family:'Playfair Display',serif;font-size:46px;font-weight:400;line-height:1.08;margin-bottom:14px;}
+  .arch-name em{font-style:italic;color:var(--gold);}
+  .arch-desc{font-size:14px;color:rgba(245,240,232,.6);line-height:1.75;font-weight:300;max-width:400px;margin-bottom:24px;}
+  .artist-pills{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:28px;}
+  .apill{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.08em;padding:5px 11px;border:.5px solid rgba(201,168,76,.25);border-radius:1px;color:rgba(245,240,232,.6);}
+  .stat-row{display:flex;gap:32px;border-top:.5px solid rgba(245,240,232,.1);padding-top:22px;}
+  .sv{font-family:'Playfair Display',serif;font-size:30px;font-weight:400;color:var(--gold);}
+  .sl{font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:rgba(245,240,232,.35);font-family:'DM Mono',monospace;margin-top:3px;}
+  .res-body{padding:44px 52px;display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+  .rcard{background:var(--cream);border:.5px solid var(--border);border-radius:4px;padding:22px;}
+  .clabel{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--warm-gray);margin-bottom:16px;}
+  .gbars{display:flex;flex-direction:column;gap:10px;}
+  .grow{display:flex;align-items:center;gap:10px;}
+  .gname{font-size:12px;color:var(--ink);width:110px;flex-shrink:0;font-weight:500;}
+  .gtrack{flex:1;height:3px;background:rgba(15,13,10,.08);border-radius:2px;overflow:hidden;}
+  .gfill{height:100%;border-radius:2px;transition:width 1s ease;}
+  .gpct{font-family:'DM Mono',monospace;font-size:10px;color:var(--warm-gray);width:28px;text-align:right;}
+  .mood-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .mpill{text-align:center;padding:12px 8px;border-radius:3px;background:rgba(15,13,10,.04);border:.5px solid var(--border);}
+  .mpill .mi{font-size:18px;display:block;margin-bottom:5px;}
+  .mpill .mn{font-size:11px;color:var(--ink);font-weight:500;}
+  .mpill .ms{font-family:'DM Mono',monospace;font-size:10px;color:var(--warm-gray);margin-top:2px;}
+  .stmt-card{grid-column:1/-1;background:var(--ink);color:var(--cream);border:none;}
+  .stmt-text{font-family:'Playfair Display',serif;font-size:18px;font-weight:400;font-style:italic;line-height:1.8;color:rgba(245,240,232,.88);}
+  .stmt-sig{margin-top:18px;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);}
+  .res-footer{padding:0 52px 52px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+  .sty-chip{padding:6px 14px;border:.5px solid var(--border-strong);border-radius:2px;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;color:var(--warm-gray);background:transparent;transition:all .15s;}
+  .sty-chip:hover,.sty-chip.active{background:var(--ink);color:var(--cream);border-color:var(--ink);}
+  .share-btn{margin-left:auto;background:var(--gold);color:var(--ink);border:none;padding:13px 24px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;border-radius:2px;transition:opacity .18s;}
+  .share-btn:hover{opacity:.85;}
+  .restart-link{font-size:12px;color:var(--warm-gray);text-decoration:underline;cursor:pointer;background:none;border:none;font-family:'DM Sans',sans-serif;}
+
+  .toast{position:fixed;bottom:28px;right:28px;background:var(--ink);color:var(--cream);padding:12px 20px;border-radius:3px;font-size:13px;opacity:0;transform:translateY(8px);transition:all .3s;pointer-events:none;font-family:'DM Sans',sans-serif;z-index:999;}
+  .toast.show{opacity:1;transform:translateY(0);}
+
+  @media(max-width:700px){
+    #landing{grid-template-columns:1fr;}
+    .lr{display:none;}
+    .ll{padding:44px 28px;}
+    .lh h1{font-size:38px;}
+    #entry,#quiz,#analyzing,#results .res-hero,#results .res-body,#results .res-footer{padding-left:24px;padding-right:24px;}
+    .entry-grid{grid-template-columns:1fr;}
+    .res-hero{grid-template-columns:1fr;padding-top:36px;}
+    .portrait-frame{width:100%;max-width:200px;margin:0 auto;}
+    .res-body{grid-template-columns:1fr;}
+    .stmt-card{grid-column:1;}
+    .arch-name{font-size:34px;}
+  }
+</style>
+</head>
+<body>
+
+<div id="landing" class="screen active">
+  <div class="ll">
+    <div class="logo">SoundSelf ◆</div>
+    <div class="lh">
+      <h1>Your music,<br>your <em>portrait.</em></h1>
+      <p class="lsub">Enter your favourite artists and we'll generate a visual identity portrait and archetype unique to you — no Spotify login needed.</p>
+      <div class="cta-row">
+        <button class="btn-gold" onclick="go('entry')">Generate My Portrait →</button>
+      </div>
+    </div>
+    <div class="lfooter">No login needed · Free · 3 min</div>
+  </div>
+  <div class="lr">
+    <div class="vinyl-wrap">
+      <svg width="300" height="300" viewBox="0 0 300 300">
+        <circle cx="150" cy="150" r="136" fill="#111" stroke="rgba(201,168,76,.12)" stroke-width=".5"/>
+        <circle cx="150" cy="150" r="114" fill="none" stroke="rgba(201,168,76,.07)" stroke-width=".5"/>
+        <circle cx="150" cy="150" r="90" fill="none" stroke="rgba(201,168,76,.07)" stroke-width=".5"/>
+        <circle cx="150" cy="150" r="68" fill="none" stroke="rgba(201,168,76,.07)" stroke-width=".5"/>
+        <circle cx="150" cy="150" r="46" fill="#1a1610" stroke="rgba(201,168,76,.18)" stroke-width=".5"/>
+        <circle cx="150" cy="150" r="20" fill="#222" stroke="rgba(201,168,76,.25)" stroke-width=".5"/>
+        <circle cx="150" cy="150" r="6" fill="rgba(201,168,76,.6)"/>
+        <circle cx="150" cy="150" r="125" fill="none" stroke="rgba(201,168,76,.04)" stroke-width="1"/>
+        <circle cx="150" cy="150" r="102" fill="none" stroke="rgba(201,168,76,.04)" stroke-width="1"/>
+        <circle cx="150" cy="150" r="79" fill="none" stroke="rgba(201,168,76,.04)" stroke-width="1"/>
+        <circle cx="150" cy="150" r="57" fill="none" stroke="rgba(201,168,76,.04)" stroke-width="1"/>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<div id="entry" class="screen">
+  <div class="entry-header">
+    <div class="step-label">Step 1 of 2 — Your Artists</div>
+    <h2>Who do you actually listen to?</h2>
+    <p>Paste or type your top artists — one per line, or comma-separated</p>
+  </div>
+  <div class="entry-grid">
+    <div class="entry-col">
+      <h3>Paste your artists</h3>
+      <textarea id="artistInput" placeholder="e.g.&#10;Frank Ocean&#10;Bon Iver&#10;SZA&#10;The National&#10;Phoebe Bridgers&#10;Tyler the Creator&#10;Radiohead" oninput="parseArtists()"></textarea>
+      <div class="how-to">
+        <p><strong>Where to find your top artists:</strong><br>
+        Open Spotify → tap your profile photo → check your most-played playlists or listening history. Or just type whoever comes to mind first.</p>
+      </div>
+    </div>
+    <div class="entry-col">
+      <h3>Detected artists <span id="artistCount" class="artist-count"></span></h3>
+      <div id="chipWrap" class="chips-wrap"></div>
+      <div class="how-to">
+        <p>Click <strong>×</strong> on any name to remove it. You need at least 3 artists to continue.</p>
+      </div>
+    </div>
+  </div>
+  <div class="entry-footer">
+    <button class="btn-outline" onclick="go('landing')">← Back</button>
+    <button class="btn-dark" id="continueBtn" onclick="go('quiz')" disabled>Continue to quiz →</button>
+    <button class="skip-link" onclick="skipQuiz()">Skip quiz, generate now</button>
+  </div>
+</div>
+
+<div id="quiz" class="screen">
+  <div class="quiz-header">
+    <div class="step-label">Step 2 of 2 — A Few Quick Questions</div>
+    <h2>Tell us a bit more</h2>
+    <p>Helps sharpen your identity portrait</p>
+  </div>
+  <div class="prog"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+  <div id="qContainer"></div>
+  <div class="qnav">
+    <button class="btn-outline" id="prevBtn" onclick="prevQ()" style="display:none">← Back</button>
+    <button class="btn-dark" id="nextBtn" onclick="nextQ()" disabled>Continue →</button>
+  </div>
+</div>
+
+<div id="analyzing" class="screen">
+  <div class="waveform" id="waveform"></div>
+  <div class="al">Reading your sonic soul…</div>
+  <div class="as-sub">AI analysis in progress</div>
+  <div class="asteps" id="asteps">
+    <div class="asti"><div class="astd"></div>Mapping your artist network</div>
+    <div class="asti"><div class="astd"></div>Detecting mood signatures</div>
+    <div class="asti"><div class="astd"></div>Identifying genre clusters</div>
+    <div class="asti"><div class="astd"></div>Assembling identity archetype</div>
+    <div class="asti"><div class="astd"></div>Generating your portrait</div>
+  </div>
+</div>
+
+<div id="results" class="screen">
+  <div class="res-hero">
+    <div class="portrait-frame">
+      <canvas id="pCanvas" class="portrait-canvas" width="240" height="320"></canvas>
+    </div>
+    <div class="arch-reveal">
+      <div class="arch-badge">◆ Identity Archetype</div>
+      <div class="arch-name">The <em id="archEm">Dreamer</em></div>
+      <div class="arch-desc" id="archDesc"></div>
+      <div class="artist-pills" id="artistPills"></div>
+      <div class="stat-row">
+        <div><div class="sv" id="s1">74%</div><div class="sl">Introspection</div></div>
+        <div><div class="sv" id="s2">88%</div><div class="sl">Eclecticism</div></div>
+        <div><div class="sv" id="s3">61%</div><div class="sl">Nostalgia</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="res-body">
+    <div class="rcard">
+      <div class="clabel">Genre Breakdown</div>
+      <div class="gbars" id="gBars"></div>
+    </div>
+    <div class="rcard">
+      <div class="clabel">Mood Profile</div>
+      <div class="mood-grid" id="moodGrid"></div>
+    </div>
+    <div class="rcard stmt-card">
+      <div class="clabel" style="color:rgba(245,240,232,.3)">Your Self-Portrait Statement</div>
+      <div class="stmt-text" id="stmtText"></div>
+      <div class="stmt-sig">— Generated by SoundSelf AI</div>
+    </div>
+  </div>
+  <div class="res-footer">
+    <span style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--warm-gray);margin-right:8px;">Portrait style:</span>
+    <button class="sty-chip active" onclick="setSty(this,'abstract')">Abstract</button>
+    <button class="sty-chip" onclick="setSty(this,'surreal')">Surreal</button>
+    <button class="sty-chip" onclick="setSty(this,'minimal')">Minimal</button>
+    <button class="sty-chip" onclick="setSty(this,'collage')">Collage</button>
+    <button class="share-btn" onclick="doShare()">↗ Share Portrait</button>
+    <button class="restart-link" onclick="restart()">Start over</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let artists=[], answers={}, curQ=0, archetype=null, curSty='abstract';
+
+const Qs=[
+  {id:'energy',q:'What energy does your music carry most often?',opts:[
+    {e:'🌙',l:'Late-night & introspective',s:'Quiet, worn like a journal'},
+    {e:'⚡',l:'High-energy & euphoric',s:'Music that moves crowds'},
+    {e:'🌿',l:'Warm & grounded',s:'Songs that feel like home'},
+    {e:'🌀',l:'Complex & evolving',s:'Layered, restless, shifting'}
+  ]},
+  {id:'setting',q:'Where does your best listening happen?',opts:[
+    {e:'🚇',l:'Commute / in motion',s:'Headphones as armor'},
+    {e:'🌃',l:'Late night / alone',s:'Solitude as soundtrack'},
+    {e:'🎉',l:'Social / parties',s:'Music is collective energy'},
+    {e:'🏡',l:'Home & focused work',s:'Background that shapes focus'}
+  ]},
+  {id:'discovery',q:'How do you discover new music?',opts:[
+    {e:'🤖',l:'Algorithm & playlists',s:'Let the machine surprise you'},
+    {e:'👥',l:'Friends & community',s:'Taste spreads like warmth'},
+    {e:'🎯',l:'Deep-diving artists',s:'One rabbit hole at a time'},
+    {e:'🌍',l:'Global & genre-hopping',s:'No borders, just sound'}
+  ]}
+];
+
+const archetypes={
+  introspective:{name:'Dreamer',desc:'You move through worlds others haven\'t imagined yet. Your playlists are portals — gateways between feeling and form.',s1:'74%',s2:'88%',s3:'67%',colors:['#2a4a6e','#c9a84c','#6b2a3e'],genres:[['Bedroom Pop',72],['R&B',60],['Indie',54],['Electronic',40],['Ambient',28]]},
+  energetic:{name:'Performer',desc:'Music isn\'t something you listen to — it\'s something you live in. You\'re always the one who sets the room\'s frequency.',s1:'38%',s2:'93%',s3:'42%',colors:['#c4522a','#c9a84c','#1a1610'],genres:[['Pop',70],['Hip-Hop',62],['Dance',55],['R&B',40],['Latin',26]]},
+  warm:{name:'Storyteller',desc:'Lyrics matter to you more than almost anything. You collect lines like pressed flowers — and remember exactly where you first heard each one.',s1:'70%',s2:'72%',s3:'85%',colors:['#3a5a2a','#c9a84c','#5a3a1a'],genres:[['Singer-Songwriter',80],['Folk',68],['Americana',45],['Country',38],['Acoustic',24]]},
+  complex:{name:'Explorer',desc:'Genre is a room you pass through. You\'ve been to places in music most people never find — and you never stop moving forward.',s1:'62%',s2:'96%',s3:'40%',colors:['#2a6e5e','#c9a84c','#6e2a2a'],genres:[['World Music',66],['Experimental',58],['Jazz',50],['Electronic',42],['Classical',30]]},
+  motion:{name:'Night Driver',desc:'You use music the way others use fuel. Every playlist is a route, every track a mile marker toward somewhere better.',s1:'55%',s2:'79%',s3:'65%',colors:['#1a2a4e','#c9a84c','#c4522a'],genres:[['Electronic',74],['Synthwave',60],['Post-Punk',46],['Indie',34],['Hip-Hop',22]]}
+};
+
+const statements={
+  introspective:'You are an archivist of feeling. Every track you love is evidence of a life examined. You listen not to escape, but to arrive somewhere more true.',
+  energetic:'You are the frequency that fills the room. Your music is not background — it is invitation. You understand that sound is the fastest path between two people.',
+  warm:'You are a collector of lyrical truth. You remember exactly where you were the first time you heard each song that changed you, because they all did.',
+  complex:'Genre is a room you pass through. You\'ve visited sonic territories most people never find — and you\'ve always moved on before the crowds arrived.',
+  motion:'You were built for movement. Your playlists have velocity, direction, and purpose. You don\'t just listen to music — you use it like an engine.'
+};
+
+function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
+
+function parseArtists(){
+  const raw=document.getElementById('artistInput').value;
+  const lines=raw.split(/[\n,]+/).map(s=>s.trim()).filter(s=>s.length>1);
+  const seen=new Set(); artists=[];
+  lines.forEach(l=>{const k=l.toLowerCase();if(!seen.has(k)&&artists.length<20){seen.add(k);artists.push(l);}});
+  renderChips();
+}
+
+function renderChips(){
+  document.getElementById('chipWrap').innerHTML=artists.map((a,i)=>`<div class="chip">${a}<button onclick="removeArtist(${i})" aria-label="Remove">×</button></div>`).join('');
+  const c=artists.length;
+  document.getElementById('artistCount').textContent=c?c+' found':'';
+  document.getElementById('continueBtn').disabled=c<3;
+}
+
+function removeArtist(i){artists.splice(i,1);renderChips();}
+
+function skipQuiz(){
+  if(artists.length<3){showToast('Add at least 3 artists first');return;}
+  answers={energy:0,setting:1,discovery:0};
+  startAnalysis();
+}
+
+function renderQ(){
+  const q=Qs[curQ];
+  document.getElementById('progFill').style.width=(curQ/Qs.length*100)+'%';
+  document.getElementById('qContainer').innerHTML=`<div class="qwrap"><h3>${q.q}</h3><div class="opts">${q.opts.map((o,i)=>`<button class="opt ${answers[q.id]===i?'sel':''}" onclick="selOpt(${i})"><span class="opt-e">${o.e}</span><div class="opt-l">${o.l}</div><div class="opt-s">${o.s}</div></button>`).join('')}</div></div>`;
+  document.getElementById('prevBtn').style.display=curQ>0?'block':'none';
+  document.getElementById('nextBtn').disabled=answers[q.id]===undefined;
+  document.getElementById('nextBtn').textContent=curQ===Qs.length-1?'Generate Portrait →':'Continue →';
+}
+
+function selOpt(i){answers[Qs[curQ].id]=i;document.querySelectorAll('.opt').forEach((b,j)=>b.classList.toggle('sel',j===i));document.getElementById('nextBtn').disabled=false;}
+function nextQ(){if(curQ<Qs.length-1){curQ++;renderQ();}else{startAnalysis();}}
+function prevQ(){if(curQ>0){curQ--;renderQ();}}
+
+function startAnalysis(){
+  go('analyzing');
+  const wf=document.getElementById('waveform');
+  wf.innerHTML='';
+  for(let i=0;i<24;i++){const b=document.createElement('div');b.className='wb';b.style.animationDelay=(i*.08)+'s';b.style.animationDuration=(.7+Math.random()*.9)+'s';wf.appendChild(b);}
+  const steps=document.querySelectorAll('.asti');
+  let s=0;
+  const iv=setInterval(()=>{
+    if(s<steps.length){steps[s].classList.add('done');s++;}
+    else{clearInterval(iv);setTimeout(()=>{buildResults();go('results');},500);}
+  },500);
+}
+
+function getKey(){
+  const e=answers.energy,d=answers.discovery;
+  if(e===0||e===undefined)return 'introspective';
+  if(e===1&&answers.setting===2)return 'energetic';
+  if(e===1)return 'motion';
+  if(e===2)return 'warm';
+  if(e===3||d===3)return 'complex';
+  return 'introspective';
+}
+
+function buildResults(){
+  const key=getKey();
+  archetype=archetypes[key];
+  const a=archetype;
+  document.getElementById('archEm').textContent=a.name;
+  document.getElementById('archDesc').textContent=a.desc;
+  document.getElementById('s1').textContent=a.s1;
+  document.getElementById('s2').textContent=a.s2;
+  document.getElementById('s3').textContent=a.s3;
+  document.getElementById('stmtText').textContent=statements[key];
+  document.getElementById('artistPills').innerHTML=artists.slice(0,8).map(ar=>`<div class="apill">${ar}</div>`).join('');
+  const gc=['#c9a84c','#c4522a','#2a8c7a','#6b3a6e','#5a7a3a'];
+  document.getElementById('gBars').innerHTML=a.genres.map((g,i)=>`<div class="grow"><div class="gname">${g[0]}</div><div class="gtrack"><div class="gfill" style="width:${g[1]}%;background:${gc[i]}"></div></div><div class="gpct">${g[1]}%</div></div>`).join('');
+  const moods=[{e:'🌙',n:'Melancholic',v:Math.round(40+Math.random()*50)},{e:'⚡',n:'Euphoric',v:Math.round(30+Math.random()*60)},{e:'🌿',n:'Peaceful',v:Math.round(35+Math.random()*55)},{e:'🔥',n:'Intense',v:Math.round(25+Math.random()*65)}];
+  document.getElementById('moodGrid').innerHTML=moods.map(m=>`<div class="mpill"><span class="mi">${m.e}</span><div class="mn">${m.n}</div><div class="ms">${m.v}%</div></div>`).join('');
+  drawPortrait(curSty);
+}
+
+function drawPortrait(sty){
+  const cv=document.getElementById('pCanvas'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+  ctx.clearRect(0,0,W,H);
+  const c=archetype?archetype.colors:['#2a4a6e','#c9a84c','#6b2a3e'];
+  if(sty==='abstract')drawA(ctx,W,H,c);
+  else if(sty==='surreal')drawS(ctx,W,H,c);
+  else if(sty==='minimal')drawM(ctx,W,H,c);
+  else drawC(ctx,W,H,c);
+}
+
+function drawA(ctx,W,H,c){
+  ctx.fillStyle='#0f0d0a';ctx.fillRect(0,0,W,H);
+  for(let i=0;i<18;i++){const x=Math.random()*W,y=Math.random()*H,r=20+Math.random()*100;const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,c[i%3]+'bb');g.addColorStop(1,'transparent');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
+  for(let i=0;i<28;i++){ctx.strokeStyle=c[i%3]+'2a';ctx.lineWidth=.5+Math.random();ctx.beginPath();ctx.moveTo(Math.random()*W,Math.random()*H);ctx.bezierCurveTo(Math.random()*W,Math.random()*H,Math.random()*W,Math.random()*H,Math.random()*W,Math.random()*H);ctx.stroke();}
+  ctx.fillStyle='rgba(15,13,10,.5)';ctx.beginPath();ctx.ellipse(W/2,H*.37,58,74,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=c[0]+'77';ctx.beginPath();ctx.ellipse(W/2,H*.37,54,70,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='rgba(245,240,232,.35)';ctx.font='8px DM Mono,monospace';ctx.textAlign='center';ctx.fillText('SOUNDSELF · AI PORTRAIT',W/2,H-18);
+}
+
+function drawS(ctx,W,H,c){
+  const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,c[0]);g.addColorStop(.5,c[2]);g.addColorStop(1,c[1]);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  for(let i=0;i<80;i++){ctx.fillStyle='rgba(245,240,232,'+(0.12+Math.random()*.5)+')';ctx.beginPath();ctx.arc(Math.random()*W,Math.random()*H*.5,Math.random()*1.8,0,Math.PI*2);ctx.fill();}
+  ctx.fillStyle='rgba(245,240,232,.1)';ctx.beginPath();ctx.ellipse(W/2,H*.34,60,76,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='rgba(245,240,232,.4)';ctx.lineWidth=.5;ctx.beginPath();ctx.ellipse(W/2,H*.34,60,76,0,0,Math.PI*2);ctx.stroke();
+  ctx.fillStyle='rgba(201,168,76,.35)';ctx.beginPath();ctx.arc(W/2,H*.34,28,0,Math.PI*2);ctx.fill();
+  for(let x=0;x<W;x+=20){ctx.strokeStyle='rgba(245,240,232,.03)';ctx.lineWidth=.5;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  ctx.fillStyle='rgba(245,240,232,.3)';ctx.font='8px DM Mono,monospace';ctx.textAlign='center';ctx.fillText('SOUNDSELF · AI PORTRAIT',W/2,H-18);
+}
+
+function drawM(ctx,W,H,c){
+  ctx.fillStyle='#f5f0e8';ctx.fillRect(0,0,W,H);
+  for(let i=0;i<12;i++){const y=H*(i/11);ctx.strokeStyle='rgba(15,13,10,'+(0.02+i*.004)+')';ctx.lineWidth=.5;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  ctx.strokeStyle='#0f0d0a';ctx.lineWidth=.8;ctx.beginPath();ctx.ellipse(W/2,H*.35,60,76,0,0,Math.PI*2);ctx.stroke();
+  ctx.fillStyle=c[0];ctx.beginPath();ctx.arc(W/2,H*.22,8,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#0f0d0a';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(W/2,H*.35+76);ctx.lineTo(W/2,H*.55);ctx.moveTo(W/2-65,H*.64);ctx.bezierCurveTo(W/2-44,H*.57,W/2+44,H*.57,W/2+65,H*.64);ctx.stroke();
+  ctx.fillStyle='rgba(15,13,10,.3)';ctx.font='8px DM Mono,monospace';ctx.textAlign='center';ctx.fillText('SOUNDSELF · AI PORTRAIT',W/2,H-18);
+}
+
+function drawC(ctx,W,H,c){
+  ctx.fillStyle='#1a1610';ctx.fillRect(0,0,W,H);
+  [{x:0,y:0,w:W*.55,h:H*.4,col:c[0]+'bb'},{x:W*.55,y:0,w:W*.45,h:H*.3,col:c[1]+'bb'},{x:0,y:H*.62,w:W*.42,h:H*.38,col:c[2]+'bb'},{x:W*.42,y:H*.72,w:W*.58,h:H*.28,col:c[0]+'77'}].forEach(r=>{ctx.fillStyle=r.col;ctx.fillRect(r.x,r.y,r.w,r.h);});
+  ctx.strokeStyle='rgba(245,240,232,.7)';ctx.lineWidth=1.2;ctx.beginPath();ctx.ellipse(W/2,H*.37,60,76,0,0,Math.PI*2);ctx.stroke();
+  ctx.fillStyle='rgba(245,240,232,.25)';ctx.font='8px DM Mono,monospace';ctx.textAlign='center';ctx.fillText('SOUNDSELF · AI PORTRAIT',W/2,H-18);
+}
+
+function setSty(btn,sty){document.querySelectorAll('.sty-chip').forEach(b=>b.classList.remove('active'));btn.classList.add('active');curSty=sty;drawPortrait(sty);}
+
+function doShare(){
+  const url=window.location.href;
+  if(navigator.clipboard){navigator.clipboard.writeText(url).then(()=>showToast('Link copied to clipboard ✓'));}
+  else{showToast('soundself.netlify.app');}
+}
+
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800);}
+
+function restart(){
+  artists=[];answers={};curQ=0;archetype=null;curSty='abstract';
+  document.getElementById('artistInput').value='';
+  document.getElementById('chipWrap').innerHTML='';
+  document.getElementById('artistCount').textContent='';
+  document.getElementById('continueBtn').disabled=true;
+  document.getElementById('waveform').innerHTML='';
+  document.querySelectorAll('.asti').forEach(s=>s.classList.remove('done'));
+  document.querySelectorAll('.sty-chip').forEach((b,i)=>b.classList.toggle('active',i===0));
+  curSty='abstract';
+  go('landing');
+}
+
+renderQ();
+</script>
+</body>
+</html>
